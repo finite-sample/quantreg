@@ -334,7 +334,7 @@ function (object, newdata, type = "none", interval = c("none",
                 tfrac <- qt(1 - (1 - level)/2, df)
                 Vun <- V$cov * V$scale^2
                 tau <- object$tau
-                bn <- tfrac * sqrt(diag(X %*% Vun %*% t(X)))
+                bn <- tfrac * sqrt(rowSums((X %*% Vun) * X))
                 tauU <- pmin(tau + bn, 1 - 1/df)
                 tauL <- pmax(tau - bn, 1/df)
                 tauhat <- Z[1, ]
@@ -349,7 +349,7 @@ function (object, newdata, type = "none", interval = c("none",
                 V <- summary(object, cov = TRUE, ...)
                 df <- V$rdf
                 tfrac <- qt((1 - level)/2, df)
-                sdpred <- sqrt(diag(X %*% V$cov %*% t(X)))
+                sdpred <- sqrt(rowSums((X %*% V$cov) * X))
                 pred <- cbind(pred, pred + tfrac * sdpred %o%
                   c(1, -1))
                 colnames(pred) <- c("fit", "lower", "higher")
