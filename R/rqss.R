@@ -611,7 +611,10 @@ function (object, newdata, interval = "none",  level = 0.95, ...)
         }
     }
     if(interval == "confidence"){
-        v <- sqrt(diag(X %*% summary(object, cov = TRUE)$V %*% t(X)))
+        # Sum the rowwise products in sparse form. Only the diagonal of
+        # X V X' is needed for pointwise intervals.
+        XV <- X %*% summary(object, cov = TRUE)$V
+        v <- sqrt(drop((XV * X) %*% rep(1, ncol(X))))
         calpha <- qnorm(1 - (1-level)/2)
         y <- cbind(y,y - v*calpha,y + v*calpha)
         dimnames(y)[[2]] <- c("yhat","ylower","yupper")
